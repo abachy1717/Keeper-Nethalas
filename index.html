@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ker Nethalas Character Keeper</title>
+<meta name="claude:search" content="A fan-made character sheet tracker for the solo dungeon crawl game Ker Nethalas: Into the Midnight Throne. Track vitals, skills, masteries, gear, armor and damage resistances for several characters, saved in your browser. Styled like a candlelit crypt; similar in spirit to Iron Journal for Ironsworn.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#121816"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Keeper"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e7dfc9;--pn:#f3edda;--tx:#251f17;--mu:#6a604b;--ln:#bfb394;--ac:#8c5a10;--bad:#9a2e26;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121816;--pn:#1b2420;--tx:#e4dcc6;--mu:#9a9580;--ln:#34403a;--ac:#e0a63c;--bad:#c9524a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121816;--pn:#1b2420;--tx:#e4dcc6;--mu:#9a9580;--ln:#34403a;--ac:#e0a63c;--bad:#c9524a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 "Crimson Pro",Georgia,serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding:.6rem 1rem}
+header .in,main{max-width:1100px;margin:0 auto}
+h1{font:400 1.7rem "Pirata One",Georgia,serif;margin:0 0 .4rem;letter-spacing:.02em}
+h2{font:400 1.25rem "Pirata One",Georgia,serif;margin:0 0 .5rem;color:var(--ac)}
+.bar1{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+button,select{font:inherit;color:var(--tx);background:var(--pn);border:1px solid var(--ln);border-radius:3px;padding:.3rem .7rem;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button[aria-pressed=true]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#tabs{display:flex;gap:.4rem;margin-top:.5rem;overflow-x:auto}
+main{padding:1rem}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1rem;align-items:start}
+.p{background:var(--pn);border:1px solid var(--ln);border-radius:4px;padding:.8rem 1rem}
+.wide{grid-column:1/-1}
+input,textarea{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--ln);padding:.2rem .1rem;width:100%;min-width:0}
+textarea{border:1px solid var(--ln);border-radius:3px;padding:.3rem;resize:vertical}
+input.n{width:4.2rem;text-align:center}
+.f{display:flex;flex-direction:column;font-size:.9rem;color:var(--mu);flex:1;min-width:5rem}
+.row{display:flex;gap:.7rem;flex-wrap:wrap}
+.res{display:grid;grid-template-columns:5.5rem auto auto auto auto auto;gap:.3rem;align-items:center;margin-bottom:.2rem}
+.res .rl{font-weight:600}
+.res button{padding:.1rem .6rem}
+.bar{grid-column:1/-1;height:4px;background:var(--ln);border-radius:2px;margin-bottom:.5rem}
+.bar i{display:block;height:100%;background:var(--bad);border-radius:2px;transition:width .2s}#b-hp{background:linear-gradient(90deg,#c4363e,#d5493f,#e06a3c)}#b-tg{background:linear-gradient(90deg,#cf7a2a,#cf9030,#d9ab3e)}#b-ae{background:linear-gradient(90deg,#7fb0ee,#9a9cf0,#b48be8)}#b-sn{background:linear-gradient(90deg,#6B9A8F,#78a784,#88b472)}
+.sk{display:grid;grid-template-columns:auto 1fr 4.2rem auto;column-gap:.5rem;row-gap:0;align-items:center;padding:.15rem 0;border-bottom:1px dotted var(--ln)}
+.r{display:flex;gap:.5rem;align-items:baseline}.r b{width:1.6rem;color:var(--mu);font-weight:400;text-align:right}
+.boxes{display:grid;grid-template-columns:repeat(10,1fr);gap:.35rem;margin:.4rem 0}
+.boxes i{display:block;aspect-ratio:1;border:1px solid var(--ac);border-radius:2px;background:var(--ac);box-shadow:0 0 8px var(--ac);transition:background .2s}.lt{display:flex;gap:.6rem;align-items:center}.lt .boxes{flex:1}
+.boxes i.off{background:transparent;box-shadow:none;border-color:var(--ln)}
+.mu{color:var(--mu);margin:.2rem 0}
+.m{margin-bottom:.35rem}.m span{font-size:.9rem;color:var(--mu)}
+table{width:100%;border-collapse:collapse}td,th{padding:.15rem .3rem;border-bottom:1px dotted var(--ln);text-align:center}th{font-weight:600}td:first-child,th:first-child{text-align:left}
+td input[type=checkbox]{width:auto}
+#io{margin-top:.6rem}#io[hidden]{display:none}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=checkbox]{width:auto;border:0}input.q{width:3.4rem}.r input.n{flex:none}input:disabled,button:disabled{opacity:.4;cursor:not-allowed}.r button.fz{padding:.05rem .5rem;flex:none}.r input[type=checkbox]{flex:none}[data-f] input[data-k=fxn]{flex:1;width:auto}
+.clr{padding:.05rem .5rem;font-size:.85rem}
+.dz{display:flex;gap:.75rem;flex-wrap:nowrap;align-items:flex-start}.dz>div{flex:1 1 0;min-width:0}.dz .mu{font-size:.85rem;line-height:1.2;margin-bottom:.3rem}.dz .ln{display:flex;align-items:flex-start;gap:.3rem}.dz .d10{flex:none;padding:.15rem .25rem}.dz select{flex:none;width:auto;padding:.2rem .15rem;font-size:.85rem}
+.dz .rr,.dz .rr:empty{display:flex;align-items:center;flex:1;min-width:0;min-height:2rem;padding:0}.dm{min-height:2.5em;margin-top:.3rem;font-size:.8rem;line-height:1.2;overflow-wrap:anywhere}.dz .tot,.dz .out{font-size:.8rem;margin:0}.gl input.n{width:2.4rem;padding:.2rem 0}.gl button{padding:.05rem .45rem}.gl input:not(.n){flex:1 1 0;width:auto}
+.top{display:flex;align-items:center;gap:.7rem;margin-bottom:.4rem}
+#splash{position:fixed;inset:0;z-index:100;background:#121816;color:#e0a63c;display:flex;align-items:flex-start;justify-content:flex-start;padding:1.25rem;padding-top:calc(env(safe-area-inset-top,0px) + 2rem);overflow:hidden;cursor:pointer;transition:opacity .6s}#splash.out{opacity:0;pointer-events:none}
+#sp{font:400 clamp(1.1rem,5vw,3.45rem)/1.35 "Pirata One",Georgia,serif;max-width:64rem;width:100%}#sp div{min-height:1.35em;white-space:nowrap}
+.cur{display:inline-block;width:.09em;height:.95em;margin-left:.08em;background:currentColor;vertical-align:-.12em;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}.top h1{margin:0}.menu{position:relative}#mb{padding:.4rem .5rem;line-height:0}
+#mp{position:absolute;left:0;top:calc(100% + .3rem);z-index:20;width:min(19rem,calc(100vw - 2rem));display:flex;flex-direction:column;gap:.4rem;background:var(--pn);border:1px solid var(--ln);border-radius:4px;padding:.6rem;box-shadow:0 6px 18px rgba(0,0,0,.25)}#mp[hidden]{display:none}#mp button{text-align:left}#mp select{width:100%}
+.d10{padding:.15rem .3rem;line-height:0}.d10 svg{display:block}
+.rr{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.2rem;align-items:center;padding:.15rem 0 .25rem}.rr:empty{display:none}
+.dd{display:inline-grid;place-items:center;min-width:1.35rem;height:1.45rem;border:1px solid #888;border-radius:5px;font:600 .85rem/1 "Crimson Pro",Georgia,serif}.dd.w{background:#fff;color:#111}.dd.k{background:#111;color:#fff}.dd.t{border-radius:50%;border-color:var(--ac);color:var(--ac)}
+.dv{position:relative;display:inline-block;width:1.5rem;height:1.75rem}.dv svg{position:absolute;inset:0;width:100%;height:100%}.dv b{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:.25rem;font:600 .85rem/1 "Crimson Pro",Georgia,serif}
+.dv path.f{stroke:currentColor;stroke-linejoin:round}.dv path.l{stroke:currentColor;opacity:.4}.dv.w svg{color:#555}.dv.w path.f{fill:#fff}.dv.w b{color:#111}.dv.k svg{color:#9a9a9a}.dv.k path.f{fill:#111}.dv.k b{color:#fff}.vs,.tot{font-size:.8rem;color:var(--mu);margin:0 .15rem}.out{font-size:.85rem;font-weight:600;margin-left:.15rem}.out.ok{color:#3a8a33}.out.no{color:var(--bad)}
+.own{float:right;display:flex;gap:.3rem;align-items:center;font:400 .9rem "Crimson Pro",Georgia,serif;color:var(--mu)}
+.danger{color:var(--bad)}
+@media(max-width:480px){.res{grid-template-columns:5rem auto auto auto auto auto}}
+</style></head><body>
+<header><div class="in">
+<div class="top"><div class="menu"><button data-a="menu" id="mb" aria-label="Characters menu" aria-expanded="false"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M0 1h18M0 7h18M0 13h18" stroke="currentColor" stroke-width="2"/></svg></button><div id="mp" hidden><select id="sel" aria-label="Character"></select>
+<button data-a="new">New character</button><button data-a="del" id="del" class="danger">Delete</button><button data-a="exp">Export</button><button data-a="imp">Import</button><button id="inst" hidden>Install app</button><p id="ios" class="mu" hidden>To install on iPhone or iPad: tap Share, then Add to Home Screen.</p>
+<div id="io" hidden><textarea id="iot" rows="5" aria-label="Character data"></textarea>
+<p class="mu">Export fills this box with the current character to copy. Paste data here and choose Import to add a character.</p><button data-a="load">Add pasted character</button> <button data-a="close">Close</button></div></div></div><h1>Ker Nethalas Keeper</h1></div>
+<div id="tabs" role="group" aria-label="Sheet sections"></div></div></header>
+<main id="main"></main>
+<div id="splash" role="dialog" aria-label="Welcome"><div id="sp"></div></div>
+<script>
+const SK=[["Acrobatics",10],["Athletics",10],["Bladed Weapons"],["Bludgeoning Weapons"],["Dodge",10],["Medicine"],["Perception",20],["Reason"],["Scavenge"],["Shafted Weapons"],["Stealth"],["Thievery"],["Unarmed Combat & Fist Weapons"],[""]];
+const DT=["Acid","Arcane","Bludgeoning","Cold","Fire","Force","Holy","Infernal","Lightning","Necrotic","Piercing","Poison","Psychic","Slashing"];
+const EQ=["Main-hand","Off-hand","Belt","Helmet","Armor","Gloves","Boots","Amulet","Ring","Ring"];
+const RS=[["hp","Health"],["tg","Toughness"],["ae","Aether"],["sn","Sanity"]];
+const AR=["Legs (1-6)","Torso (7-12), chest and abdomen","Arms (13-18)","Head (19-20)"];
+const $=s=>document.querySelector(s);
+const E=s=>String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+let store={cur:null,list:{}},S,tab="Sheet",KEY="kn-keeper-v1",timer;
+const v=k=>E(S[k]);
+const T=(k,p="")=>`<input data-k="${k}" value="${v(k)}" placeholder="${p}">`;
+const N=k=>`<input type="number" inputmode="numeric" class="n" data-k="${k}" value="${v(k)}">`;
+const C=(k,l="")=>`<input type="checkbox" data-k="${k}" aria-label="${l}"${S[k]?" checked":""}>`;
+const A=(k,r=5)=>`<textarea data-k="${k}" rows="${r}">${E(S[k])}</textarea>`;
+const P=(t,b,c="")=>`<section class="p ${c}"><h2>${t}</h2>${b}</section>`;
+const D10=`<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 1 19 8 10 19 1 8Z M1 8 10 10 19 8 M10 10V19" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+const RB=(k,w)=>`<button class="d10" data-r="${k}"${w?' data-w="1"':""} aria-label="Roll d100${w?" against an enemy, plus d20":""}">${D10}</button>`;
+const SL=(k,o,l)=>`<select data-k="${k}" aria-label="${l}"><option value=""></option>${o.map(x=>`<option${S[k]==x?" selected":""}>${x}</option>`).join("")}</select>`;
+const PR=(t,k,b)=>`<section class="p"><h2>${t}<button class="own clr" data-x="${k}">Clear rolls</button></h2>${b}</section>`;
+const PC=(t,k,b)=>`<section class="p" data-c="${k}"><h2>${t}<label class="own"><input type="checkbox" data-k="${k}"${S[k]===false?"":" checked"}>Owned</label></h2>${b}</section>`;
+const L=(l,h)=>`<label class="f"><span>${l}</span>${h}</label>`;
+const rows=(pre,n)=>Array.from({length:n},(_,i)=>`<div class="r slot"><b>${i+1}</b>${T(pre+i)}<input type="number" min="1" inputmode="numeric" class="n q" data-k="${pre+i}q" value="${v(pre+i+"q")}" placeholder="1" aria-label="Quantity" title="Quantity (blank means 1)"></div>`).join("");
+const R=(k,l)=>`<div class="res"><span class="rl">${l}</span><button data-s="${k}_c" data-d="-1" aria-label="Lower ${l}">−</button>${N(k+"_c")}<i>/</i>${N(k+"_m")}<button data-s="${k}_c" data-d="1" aria-label="Raise ${l}">+</button><div class="bar"><i id="b-${k}"></i></div></div>`;
+const TABS={
+Sheet:()=>`<div class="g">`+
+P("Character",`<div class="row"><label class="f" style="flex:0 1 15em;min-width:0;max-width:100%"><span>Name</span><input data-k="name" maxlength="30" value="${v("name")}"></label>${L("Level",N("lvl"))}</div><div class="row" style="margin-top:.5rem"><div class="f"><span>XP</span><div class="r" style="align-items:center;flex-wrap:wrap"><input type="number" inputmode="numeric" class="n" data-k="xp" value="${+S.xp||0}" aria-label="XP"><button data-s="xp" data-d="10">+10</button><button data-s="xp" data-d="50">+50</button><button data-s="xp" data-d="200">+200</button></div></div></div><div class="mu" style="margin-top:.6rem">Personal goals</div>${[0,1].map(i=>`<div class="r gl" style="align-items:center;margin-top:.3rem;gap:.3rem">${T("gl"+i,"Goal "+(i+1))}<button data-s="gc${i}" data-d="-1" aria-label="Lower goal ${i+1}">−</button>${N("gc"+i)}<i>/</i>${N("gm"+i)}<button data-s="gc${i}" data-d="1" aria-label="Raise goal ${i+1}">+</button></div>`).join("")}`)+
+P("Vitals",RS.map(r=>R(...r)).join("")+`<div class="row">${L("Damage modifier",T("dm"))}${L("Exhaustion",N("ex"))}</div>`)+
+P("Conditions",["Poison","Burning","Bleeding",""].map((n,i)=>`<div class="r" data-f="fx${i}" style="align-items:center;margin-bottom:.3rem">${C("fx"+i,"Active")}${i==3?T("fxn","Custom condition"):`<span style="flex:1">${n}</span>`}<button class="fz" data-s="fv${i}" data-d="-1" aria-label="Lower ${n||"custom condition"}">−</button><input type="number" inputmode="numeric" class="n fz" data-k="fv${i}" value="${v("fv"+i)}" aria-label="${n||"Custom"} value"><button class="fz" data-s="fv${i}" data-d="1" aria-label="Raise ${n||"custom condition"}">+</button></div>`).join(""))+
+P("Light source",`<div class="lt"><div class="boxes">${[...Array(20)].map((_,i)=>`<i id="lb${i}"></i>`).join("")}</div><div class="row" style="flex-wrap:nowrap"><button data-l="-1" aria-label="Burn one light">−</button><button data-l="1" aria-label="Add one light">+</button></div></div><p class="mu" id="lsr"></p>`)+
+PR("Skills","st",SK.map((s,i)=>`<div class="sk">${C("st"+i,"Trained")}${i==SK.length-1?T("skn","Custom skill"):`<span>${s[0]}</span>`}${N("sv"+i)}${RB("st"+i,[2,3,9,12].includes(i))}<div class="rr" id="rr-st${i}"></div></div>`).join(""))+
+PR("Resistances","rs",["Endurance","Resolve","Spellward"].map((r,i)=>`<div class="sk" style="grid-template-columns:1fr 4.2rem auto"><span>${r}</span>${N("rs"+i)}${RB("rs"+i)}<div class="rr" id="rr-rs${i}"></div></div>`).join(""))+
+P("Weapons",[0,1,2,3].map(i=>`<div class="row" style="margin-bottom:.3rem">${T("w"+i,"Weapon")}${T("ws"+i,"Skill")}${T("wn"+i,"Notes")}</div>`).join(""),"wide")+`</div>`,
+Masteries:()=>`<div class="g">`+[0,1,2].map(c=>P(`Mastery ${c+1}`,`${T("mn"+c,"Mastery name")}<div style="margin-top:.5rem">`+["Passive","Tier 1","Tier 2","Tier 3","Tier 4","Tier 5"].map((t,i)=>`<div class="m"><span>${t}</span>${A("m"+c+i,2)}</div>`).join("")+`</div>`)).join("")+P("Madness",A("mad",8))+P("Perks",A("perks",8))+`</div>`,
+Gear:()=>`<div class="g">`+
+P("Equipped gear",EQ.map((e,i)=>`<div class="r"><b style="width:5rem;text-align:left">${e}</b>${T("eq"+i)}</div>`).join(""))+
+PC("Belt quickslots (d4)","own_belt",rows("bq",4))+
+P("Wealth and supplies",`<div class="row">${L("Coins",N("coins"))}${L("Coins and gems total",N("coins_t"))}</div><p class="mu">Item slots used by coins and gems: <b id="slots">0</b> (total ÷ 100, rounded up)</p><div class="row">${L("Crafting supplies",N("sc"))}${L("Cooking supplies",N("sk"))}${L("Rations",N("sr"))}</div>`)+
+P("Non-encumbering items",rows("ne",10))+
+P("Gear",rows("g",10))+
+PC("Backpack","own_bp",rows("bp",20))+
+[0,1,2].map(p=>PC(`Pouch ${p+1}`,"own_p"+p,rows("po"+p+"_",5))).join("")+`</div>`,
+Defenses:()=>`<div class="g">`+
+P("Armor (protection and integrity)",AR.map((a,i)=>`<div style="margin-bottom:.5rem"><b>${a}</b><div class="row">${L("Max integrity",SL("am"+i,["D12","D10","D8","D6","D4"],"Max integrity"))}${L("Current",SL("ac"+i,["D12","D10","D8","D6","D4"],"Current integrity"))}${L("Protection",SL("ap"+i,[1,2,3],"Protection"))}</div></div>`).join(""))+
+P("Notes",A("notes",14))+
+P("Damage vulnerabilities and resistances",`<div style="overflow-x:auto"><table><tr><th></th><th>Immune</th><th>Vulnerable</th><th>Resistant</th><th>Restored</th><th>Reduction</th></tr>`+DT.map((d,i)=>`<tr><td>${d}</td>${["i","v","r","s"].map(x=>`<td>${C("d"+x+i,d+" "+x)}</td>`).join("")}<td><input class="n" data-k="dr${i}" value="${v("dr"+i)}"></td></tr>`).join("")+`</table></div>`,"wide")+`</div>`
+};
+const DS=(k,l)=>`<select data-k="${k}" aria-label="${l}">${["D10","D8","D6","D4"].map(x=>`<option${(S[k]||"D10")==x?" selected":""}>${x}</option>`).join("")}</select>`;
+TABS.Domain=()=>`<div class="g">`+
+P("Dice",`<div class="dz">${[["tdie","Tension die"],["ldie","Lair / domain exit die"]].map(([k,l])=>`<div><div class="mu">${l}</div><div class="ln"><button class="d10" data-t="${k}" aria-label="Roll ${l}">${D10}</button>${DS(k,l)}<div class="rr" id="o-${k}"></div></div><div class="dm" id="m-${k}"></div></div>`).join("")}</div>`,"wide")+
+
+P("Active growing darkness events",[...Array(12)].map((_,i)=>`<div class="r"><b>${i+1}</b>${T("gd"+i)}</div>`).join(""),"wide")+
+P("Overseer influence",`${L("Overseer",T("ov"))}<div style="margin-top:.5rem">${L("Influence",A("oi",4))}</div>`)+
+P("Notes",A("dn",8))+`</div>`;
+function save(){clearTimeout(timer);timer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}},300)}
+function fresh(){const id="c"+Date.now();S={};SK.forEach((s,i)=>{if(s[1])S["sv"+i]=s[1]});store.list[id]=S;store.cur=id}
+function sel(){$("#sel").innerHTML=Object.entries(store.list).map(([id,c])=>`<option value="${id}"${id==store.cur?" selected":""}>${E(c.name)||"Unnamed prisoner"}</option>`).join("")}
+const lsb=()=>S.lsb??[...Array(20)].filter((_,i)=>S["ls"+i]).length;
+function calc(){const n=lsb(),a=$("#lsr");for(let i=0;i<20;i++){const x=$("#lb"+i);if(x)x.className=i>=20-n?"off":""}if(a)a.textContent=`${20-n} of 20 light left. Use − when you enter a new room.`;document.querySelectorAll("[data-c]").forEach(p=>{const on=S[p.dataset.c]!==false;p.querySelectorAll(".slot input").forEach(x=>x.disabled=!on)});document.querySelectorAll("[data-f]").forEach(p=>{const on=!!S[p.dataset.f];p.querySelectorAll(".fz").forEach(x=>x.disabled=!on)});
+const s=$("#slots");if(s)s.textContent=Math.ceil((+S.coins_t||0)/100);
+RS.forEach(([k])=>{const b=$("#b-"+k);if(b){const m=+S[k+"_m"]||0;b.style.width=m?Math.max(0,Math.min(100,100*(+S[k+"_c"]||0)/m))+"%":"0"}})}
+function draw(){$("#tabs").innerHTML=Object.keys(TABS).map(t=>`<button data-tab="${t}" aria-pressed="${t==tab}">${t}</button>`).join("");$("#main").innerHTML=TABS[tab]();sel();calc()}
+document.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;if(/^(sv|rs)\d+$/.test(k)&&+e.target.value>80)e.target.value=80;S[k]=e.target.type=="checkbox"?e.target.checked:e.target.value;if(k=="name")sel();calc();save()});
+$("#sel").addEventListener("change",e=>{store.cur=e.target.value;S=store.list[store.cur];draw();save();$("#mp").hidden=true});
+const rnd=n=>Math.floor(Math.random()*n),chip=(c,x)=>c=="t"?`<span class="dd t">${x}</span>`:`<span class="dv ${c}"><svg viewBox="0 0 24 28" aria-hidden="true"><path class="f" d="M12 3 23 12 12 25 1 12Z" stroke-width="1.2"/><path class="l" d="M1 12 12 16 23 12" fill="none"/></svg><b>${x}</b></span>`,pv=p=>p[0]*10+p[1]||100;
+function roll(b){const k=b.dataset.r,w=b.dataset.w,box=$("#rr-"+k);if(!box||box.dataset.busy)return;
+const tv=S[k.startsWith("st")?"sv"+k.slice(2):k],dg=()=>[rnd(10),rnd(10)],p=dg(),e=w?dg():null,t=w?rnd(20)+1:null;
+const show=(p,e,t,f)=>{box.innerHTML=chip("w",p[0])+chip("w",p[1])+(e?`<span class="vs">vs</span>`+chip("k",e[0])+chip("k",e[1])+`<span class="vs">d20</span>`+chip("t",t):"")+(f?`${p[0]==p[1]?`<span class="tot">doubles</span>`:""}`+(e||tv===""||tv==null?"":`<span class="out ${pv(p)<=+tv?"ok":"no"}">${pv(p)<=+tv?(p[0]==p[1]?"Critical success":"Success"):(p[0]==p[1]?"Critical failure":"Failure")}</span>`):"")};
+box.dataset.busy=1;let i=0;
+const tm=setInterval(()=>{if(box.dataset.stop){clearInterval(tm);delete box.dataset.busy;delete box.dataset.stop;box.innerHTML="";return}if(++i<8){show(dg(),w?dg():null,w?rnd(20)+1:null);return}clearInterval(tm);delete box.dataset.busy;show(p,e,t,1);
+if(p[0]==p[1]&&k.startsWith("st")){S[k]=true;const c=document.querySelector(`[data-k="${k}"]`);if(c)c.checked=true;save()}},55)}
+const DIE=["D10","D8","D6","D4"];
+function rollDie(k){const cur=S[k]||"D10",r=rnd(+cur.slice(1))+1,out=$("#o-"+k);let m,c="tot";
+if(r<=2){const i=DIE.indexOf(cur);if(i<3){S[k]=DIE[i+1];const s=document.querySelector(`[data-k="${k}"]`);if(s)s.value=S[k];save();m=`${cur} drops to ${S[k]}`}else{m=k=="tdie"?"Active growing darkness triggers":"Event triggers";c="out no"}}else m=`${cur} stays`;
+if(out)out.innerHTML=`<span class="dd t">${r}</span>`;const mo=$("#m-"+k);if(mo)mo.innerHTML=`<span class="${c}">${m}</span>`}
+let dt;
+document.addEventListener("click",e=>{if(!e.target.closest(".menu")){$("#mp").hidden=true;$("#mb").setAttribute("aria-expanded","false")}const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.tab){tab=d.tab;draw();scrollTo(0,0)}
+else if(d.s){S[d.s]=(+S[d.s]||0)+ +d.d;const i=document.querySelector(`[data-k="${d.s}"]`);if(i)i.value=S[d.s];calc();save()}
+else if(d.x){document.querySelectorAll('[id^="rr-'+d.x+'"]').forEach(x=>{if(x.dataset.busy)x.dataset.stop=1;else x.innerHTML=""})}
+else if(d.t)rollDie(d.t);
+else if(d.r)roll(b);
+else if(d.a=="menu"){const m=$("#mp");m.hidden=!m.hidden;b.setAttribute("aria-expanded",String(!m.hidden))}
+else if(d.l){S.lsb=Math.max(0,Math.min(20,lsb()-d.l));calc();save()}
+else if(d.a=="new"){fresh();draw();save();$("#mp").hidden=true}
+else if(d.a=="del"){if(b.dataset.arm){delete store.list[store.cur];const ids=Object.keys(store.list);if(ids.length){store.cur=ids[0];S=store.list[store.cur]}else fresh();b.textContent="Delete";delete b.dataset.arm;draw();save()}else{b.dataset.arm=1;b.textContent="Click again to delete";clearTimeout(dt);dt=setTimeout(()=>{b.textContent="Delete";delete b.dataset.arm},3000)}}
+else if(d.a=="exp"){$("#io").hidden=false;$("#iot").value=JSON.stringify(S);$("#iot").select()}
+else if(d.a=="imp"){$("#io").hidden=false;$("#iot").value="";$("#iot").focus()}
+else if(d.a=="close")$("#io").hidden=true;
+else if(d.a=="load"){try{const o=JSON.parse($("#iot").value);if(!o||typeof o!="object")throw 0;const id="c"+Date.now();store.list[id]=o;store.cur=id;S=o;$("#io").hidden=true;draw();save()}catch(x){$("#iot").value="That text isn’t valid character data. Export a character first, then paste it here."}}});
+try{const j=localStorage.getItem(KEY);if(j)store=JSON.parse(j)}catch(e){}
+if(!store.cur||!store.list[store.cur])fresh();else S=store.list[store.cur];
+draw();
+(function(){const sp=$("#splash"),box=$("#sp"),name=(S.name||"").trim()||"Unnamed survivor";
+const lines=["You are a survivor...","Executed, or so they thought...","Trapped in an endless nightmare...","Your time has come,",name+"."];
+let done=false;const end=()=>{if(done)return;done=true;sp.classList.add("out");setTimeout(()=>sp.remove(),650)};
+sp.addEventListener("click",end);
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){lines.forEach(l=>{const d=document.createElement("div");d.textContent=l;box.appendChild(d)});fit();setTimeout(end,2500);return}
+const ms=Math.max(12,3100/lines.join("").length),cur=document.createElement("span");cur.className="cur";
+let li=0,ci=0,el,tx;
+function step(){if(done)return;if(li>=lines.length){setTimeout(end,1000);return}
+const s=lines[li];if(ci==0){el=document.createElement("div");tx=document.createTextNode("");el.append(tx,cur);box.appendChild(el)}
+if(ci<s.length){tx.nodeValue=s.slice(0,++ci);setTimeout(step,ms)}else{li++;ci=0;setTimeout(step,250)}}
+function fit(){const m=document.createElement("span");m.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;font:400 100px 'Pirata One',Georgia,serif";document.body.appendChild(m);let w=1;lines.forEach(s=>{m.textContent=s;w=Math.max(w,m.offsetWidth)});m.remove();box.style.fontSize=Math.max(12,Math.min(55,Math.floor(box.clientWidth/w*96)))+"px"}
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit();step()})})();
+</script><script>(function(){let dip;const inst=document.getElementById("inst"),ios=document.getElementById("ios"),sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;if(!sa)inst.hidden=false});
+addEventListener("appinstalled",()=>{inst.hidden=true;ios.hidden=true});
+inst.addEventListener("click",async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;inst.hidden=true});
+const apple=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(!sa&&apple)ios.hidden=false})();</script>
+<script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>
