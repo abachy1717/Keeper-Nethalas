@@ -1,4 +1,4 @@
-Ker Nethalas Keeper - installable web app
+Ker Nethalas Keeper - installable web app.
 
 1. Upload every file in this folder to any static HTTPS host (GitHub Pages, Netlify Drop, Cloudflare Pages). Keep them together in one folder.
 2. Open the hosted address on your phone.
