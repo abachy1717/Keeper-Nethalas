@@ -139,7 +139,7 @@ const DS=(k,l)=>`<select data-k="${k}" aria-label="${l}">${["D10","D8","D6","D4"
 TABS.Domain=()=>`<div class="g">`+
 P("",`<div class="dz">${[["tdie","Tension die"],["ldie","Lair / exit die"]].map(([k,l])=>`<div><div class="mu">${l}</div><div class="ln"><button class="d10" data-t="${k}" aria-label="Roll ${l}">${D10}</button>${DS(k,l)}<div class="rr" id="o-${k}"></div></div><div class="dm" id="m-${k}"></div></div>`).join("")}</div>`,"wide")+
 
-P(`Active growing darkness events<span class="own"><button class="clr" data-gd="-1" aria-label="Remove a line">−</button><button class="clr" data-gd="1" aria-label="Add a line">+</button><button class="clr" data-gd="r">Reset</button></span>`,Array.from({length:Math.max(1,+S.gdn||5)},(_,i)=>`<div class="r"><b>${i+1}</b>${T("gd"+i)}</div>`).join(""),"wide")+
+P(`Active growing darkness events<span class="own"><button class="clr" data-gd="-1" aria-label="Remove a line">−</button><button class="clr" data-gd="1" aria-label="Add a line">+</button><button class="clr" data-gd="r">Reset</button></span>`,`<div id="gdl">${gdRows()}</div>`,"wide")+
 P("Overseer influence",`${L("Overseer",T("ov"))}<div style="margin-top:.3rem">${L("Influence",T("oi"))}</div>`)+
 P("Notes",A("dn",8))+`</div>`;
 function save(){clearTimeout(timer);timer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}},300)}
@@ -149,7 +149,7 @@ const lsb=()=>S.lsb??[...Array(20)].filter((_,i)=>S["ls"+i]).length;
 function calc(){const n=lsb(),a=$("#lsr");for(let i=0;i<20;i++){const x=$("#lb"+i);if(x)x.className=i>=20-n?"off":""}if(a)a.textContent=`${20-n} of 20 light left. Use − when you enter a new room.`;document.querySelectorAll("[data-c]").forEach(p=>{const on=S[p.dataset.c]!==false;p.querySelectorAll(".slot input").forEach(x=>x.disabled=!on)});document.querySelectorAll("[data-f]").forEach(p=>{const on=!!S[p.dataset.f];p.querySelectorAll(".fz").forEach(x=>x.disabled=!on)});
 const s=$("#slots");if(s)s.textContent=Math.ceil((+S.coins_t||0)/100);
 RS.forEach(([k])=>{const b=$("#b-"+k);if(b){const m=+S[k+"_m"]||0;b.style.width=m?Math.max(0,Math.min(100,100*(+S[k+"_c"]||0)/m))+"%":"0"}})}
-function draw(){$("#tabs").innerHTML=Object.keys(TABS).map(t=>`<button data-tab="${t}" aria-pressed="${t==tab}">${t}</button>`).join("");$("#main").innerHTML=TABS[tab]();sel();RS.forEach(([k])=>capV(k));[0,1,2,3].forEach(capA);calc()}
+function draw(){$("#tabs").innerHTML=Object.keys(TABS).map(t=>`<button data-tab="${t}" aria-pressed="${t==tab}">${t}</button>`).join("");$("#main").innerHTML=TABS[tab]();sel();RS.forEach(([k])=>capV(k));[0,1,2,3].forEach(capA);const rc=RES[store.cur]||{};for(const id in rc){const el=document.getElementById(id);if(el)el.innerHTML=rc[id]}calc()}
 document.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.type=="number"&&+e.target.value<0)e.target.value=0;if(/^(sv|rs)\d+$/.test(k)&&+e.target.value>80)e.target.value=80;S[k]=e.target.type=="checkbox"?e.target.checked:e.target.isContentEditable?e.target.textContent:e.target.value;if(k=="name")sel();if(k=="xp")xpFix();if(/^(hp|tg|ae|sn)_c$/.test(k))capV(k.slice(0,2));if(/^a[mc]\d$/.test(k))capA(k[2]);calc();save()});
 $("#sel").addEventListener("change",e=>{store.cur=e.target.value;S=store.list[store.cur];draw();save();$("#mp").hidden=true});
 const rnd=n=>{const a=new Uint32Array(1),m=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n},chip=(c,x)=>c=="t"?`<span class="dd t">${x}</span>`:`<span class="dv ${c}"><svg viewBox="0 0 24 28" aria-hidden="true"><path class="f" d="M12 3 23 12 12 25 1 12Z" stroke-width="1.2"/><path class="l" d="M1 12 12 16 23 12" fill="none"/></svg><b>${x}</b></span>`,pv=p=>p[0]*10+p[1]||100;
@@ -157,21 +157,23 @@ function roll(b){const k=b.dataset.r,w=b.dataset.w,box=$("#rr-"+k);if(!box||box.
 const tv=S[k.startsWith("st")?"sv"+k.slice(2):k],dg=()=>[rnd(10),rnd(10)],p=dg(),e=w?dg():null,t=w?rnd(20)+1:null;
 const show=(p,e,t,f)=>{box.innerHTML=chip("w",p[0])+chip("w",p[1])+(e?`<span class="vs">vs</span>`+chip("k",e[0])+chip("k",e[1])+chip("t",t):"")+(f?``+(e||tv===""||tv==null?"":`<span class="out ${pv(p)<=+tv?"ok":"no"}">${pv(p)<=+tv?(p[0]==p[1]?"Crit success":"Success"):(p[0]==p[1]?"Crit failure":"Failure")}</span>`):(e||tv===""||tv==null?"":`<span class="out" style="visibility:hidden">Crit failure</span>`))};
 box.dataset.busy=1;let i=0;
-const tm=setInterval(()=>{if(box.dataset.stop){clearInterval(tm);delete box.dataset.busy;delete box.dataset.stop;box.innerHTML="";return}if(++i<8){show(dg(),w?dg():null,w?rnd(20)+1:null);return}clearInterval(tm);delete box.dataset.busy;show(p,e,t,1);
+const tm=setInterval(()=>{if(box.dataset.stop){clearInterval(tm);delete box.dataset.busy;delete box.dataset.stop;box.innerHTML="";return}if(++i<8){show(dg(),w?dg():null,w?rnd(20)+1:null);return}clearInterval(tm);delete box.dataset.busy;show(p,e,t,1);rset("rr-"+k,box.innerHTML);
 if(p[0]==p[1]&&k.startsWith("st")){S[k]=true;const c=document.querySelector(`[data-k="${k}"]`);if(c)c.checked=true;save()}},55)}
 function xpFix(){const x=+S.xp||0;if(x<1000)return;const n=Math.floor(x/1000);S.xp=x%1000;S.lvl=(+S.lvl||1)+n;const a=document.querySelector('[data-k="xp"]'),l=document.querySelector('[data-k="lvl"]');if(a)a.value=S.xp;if(l){l.value=S.lvl;l.classList.remove("lvp");void l.offsetWidth;l.classList.add("lvp")}const e=$("#lu");if(e){e.textContent=n>1?`▲ +${n} levels!`:"▲ Level up!";e.classList.remove("on");void e.offsetWidth;e.classList.add("on")}}
+function gdRows(){return Array.from({length:Math.max(1,+S.gdn||5)},(_,i)=>`<div class="r"><b>${i+1}</b>${T("gd"+i)}</div>`).join("")}
 function capA(i){const m=S["am"+i],c=S["ac"+i],ch=["D12","D10","D8","D6","D4"];if(!m||!c||ch.indexOf(c)>=ch.indexOf(m))return;S["ac"+i]=m;const s=document.querySelector(`[data-k="ac${i}"]`);if(s)s.value=m}
 function rollArmor(i){const k="ac"+i,o=$("#o-ar"+i),mo=$("#m-ar"+i),cur=S[k],ch=["D12","D10","D8","D6","D4"];
 if(!cur||(o&&o.dataset.busy))return;if(o)o.dataset.busy=1;
 const r=rnd(+cur.slice(1))+1;let m,c="tot";
 if(r<=2){const x=ch.indexOf(cur);if(x<4){S[k]=ch[x+1];const s=document.querySelector(`[data-k="${k}"]`);if(s)s.value=S[k];save();m=`${cur} drops to ${S[k]}`}else{m="Beyond repair";c="out no"}}else m=`${cur} holds`;
 if(mo)mo.innerHTML="";
-const fin=()=>{if(o){o.innerHTML=chip("w",r);delete o.dataset.busy}if(mo)mo.innerHTML=`<span class="${c}">${m}</span>`};
+const fin=()=>{if(o){o.innerHTML=chip("w",r);delete o.dataset.busy;rset("o-ar"+i,o.innerHTML)}if(mo){mo.innerHTML=`<span class="${c}">${m}</span>`;rset("m-ar"+i,mo.innerHTML)}};
 if(!o){fin();return}let n=0;const tm=setInterval(()=>{if(++n<8)o.innerHTML=chip("w",rnd(+cur.slice(1))+1);else{clearInterval(tm);fin()}},55)}
+const RES={};const rset=(id,h)=>{(RES[store.cur]=RES[store.cur]||{})[id]=h};
 const DIE=["D10","D8","D6","D4"];
 function rollDie(k){const o0=$("#o-"+k);if(o0&&o0.dataset.busy)return;if(o0)o0.dataset.busy=1;const cur=S[k]||"D10",r=rnd(+cur.slice(1))+1,out=$("#o-"+k);let m,c="tot";
 if(r<=2){const i=DIE.indexOf(cur);if(i<3){S[k]=DIE[i+1];const s=document.querySelector(`[data-k="${k}"]`);if(s)s.value=S[k];save();m=`${cur} drops to ${S[k]}`}else{m=k=="tdie"?"Active growing darkness triggers":"Event triggers";c="out no"}}else m=`${cur} stays`;
-const fin=()=>{if(out){out.innerHTML=chip("w",r);delete out.dataset.busy}const mo=$("#m-"+k);if(mo)mo.innerHTML=`<span class="${c}">${m}</span>`};
+const fin=()=>{if(out){out.innerHTML=chip("w",r);delete out.dataset.busy;rset("o-"+k,out.innerHTML)}const mo=$("#m-"+k);if(mo){mo.innerHTML=`<span class="${c}">${m}</span>`;rset("m-"+k,mo.innerHTML)}};
 if(!out){fin();return}let n=0;const tm=setInterval(()=>{if(++n<8)out.innerHTML=chip("w",rnd(+cur.slice(1))+1);else{clearInterval(tm);fin()}},55)}
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.isContentEditable)e.preventDefault()});
 document.addEventListener("paste",e=>{if(e.target.isContentEditable){e.preventDefault();document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text/plain").replace(/\s*\n\s*/g," "))}});
@@ -182,10 +184,10 @@ let dt;
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")){$("#mp").hidden=true;$("#mb").setAttribute("aria-expanded","false")}const b=e.target.closest("button");if(!b)return;const d=b.dataset;
 if(d.tab){tab=d.tab;draw();scrollTo(0,0)}
 else if(d.s){S[d.s]=Math.max(0,(+S[d.s]||0)+ +d.d);const i=document.querySelector(`[data-k="${d.s}"]`);if(i)i.value=S[d.s];if(d.s=="xp")xpFix();if(/^(hp|tg|ae|sn)_c$/.test(d.s))capV(d.s.slice(0,2));calc();save()}
-else if(d.x){document.querySelectorAll('[id^="rr-'+d.x+'"]').forEach(x=>{if(x.dataset.busy)x.dataset.stop=1;else x.innerHTML=""})}
+else if(d.x){const rc=RES[store.cur]||{};Object.keys(rc).forEach(q=>{if(q.startsWith("rr-"+d.x))delete rc[q]});document.querySelectorAll('[id^="rr-'+d.x+'"]').forEach(x=>{if(x.dataset.busy)x.dataset.stop=1;else x.innerHTML=""})}
 else if(d.g){const o=S["col_"+d.g]=!S["col_"+d.g];b.closest(".p").classList.toggle("col",o);b.setAttribute("aria-expanded",String(!o));b.querySelector("i").textContent=o?"▸":"▾";save()}
-else if(d.gd=="r"){if(b.dataset.arm){for(let i=0;i<30;i++)delete S["gd"+i];draw();save()}else{b.dataset.arm=1;b.textContent="Press again";clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent="Reset";delete b.dataset.arm},3000)}}
-else if(d.gd){S.gdn=Math.max(1,Math.min(30,(+S.gdn||5)+ +d.gd));draw();save()}
+else if(d.gd=="r"){if(b.dataset.arm){for(let i=0;i<30;i++)delete S["gd"+i];clearTimeout(b._t);b.textContent="Reset";delete b.dataset.arm;const l=$("#gdl");if(l)l.innerHTML=gdRows();save()}else{b.dataset.arm=1;b.textContent="Press again";clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent="Reset";delete b.dataset.arm},3000)}}
+else if(d.gd){S.gdn=Math.max(1,Math.min(30,(+S.gdn||5)+ +d.gd));const l=$("#gdl");if(l)l.innerHTML=gdRows();save()}
 else if(d.ar)rollArmor(+d.ar);
 else if(d.t)rollDie(d.t);
 else if(d.r)roll(b);
@@ -205,11 +207,11 @@ const lines=["You are a survivor...","Executed, or so they thought...","Trapped 
 let done=false;const end=()=>{if(done)return;done=true;sp.classList.add("out");setTimeout(()=>sp.remove(),650)};
 sp.addEventListener("click",end);
 if(matchMedia("(prefers-reduced-motion: reduce)").matches){lines.forEach(l=>{const d=document.createElement("div");d.textContent=l;box.appendChild(d)});fit();setTimeout(end,2500);return}
-const ms=Math.max(12,3100/lines.join("").length),cur=document.createElement("span");cur.className="cur";
+const ms=Math.max(12,3100/lines.join("").length);
 let li=0,ci=0,el,tx;
-function step(){if(done)return;if(li>=lines.length){setTimeout(end,2000);return}
-const s=lines[li];if(ci==0){el=document.createElement("div");tx=document.createTextNode("");el.append(tx,cur);box.appendChild(el)}
-if(ci<s.length){tx.nodeValue=s.slice(0,++ci);setTimeout(step,ms)}else{li++;ci=0;setTimeout(step,250)}}
+function step(){if(done)return;if(li>=lines.length){end();return}
+const s=lines[li];if(ci==0){el=document.createElement("div");tx=document.createTextNode("");el.append(tx);box.appendChild(el)}
+if(ci<s.length){tx.nodeValue=s.slice(0,++ci);setTimeout(step,ms)}else{li++;ci=0;setTimeout(step,500)}}
 function fit(){const m=document.createElement("span");m.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;font:400 100px 'Pirata One',Georgia,serif";document.body.appendChild(m);let w=1;lines.forEach(s=>{m.textContent=s;w=Math.max(w,m.offsetWidth)});m.remove();box.style.fontSize=Math.max(12,Math.min(55,Math.floor(box.clientWidth/w*96)))+"px"}
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit();step()})})();
 </script><script>(function(){let dip;const inst=document.getElementById("inst"),ios=document.getElementById("ios"),sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
